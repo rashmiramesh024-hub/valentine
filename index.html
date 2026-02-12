@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>❤️</title>
+
+<style>
+body{
+  margin:0;
+  font-family:'Segoe UI',sans-serif;
+  background:radial-gradient(circle,#2b0000,#000);
+  color:white;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  height:100vh;
+  overflow:hidden;
+  text-align:center;
+}
+
+/* CARD */
+.card{
+  background:rgba(0,0,0,.75);
+  padding:30px;
+  border-radius:25px;
+  box-shadow:0 0 40px rgba(255,0,0,.6);
+  width:90%;
+  max-width:360px;
+  position:relative;
+  animation:fadeIn 1s ease;
+}
+
+/* TEXT */
+.confession{
+  font-size:18px;
+  font-weight:700;
+  line-height:1.8;
+  background:linear-gradient(135deg,#ff4d6d,#ffb3c6,#fff);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  text-shadow:0 0 14px rgba(255,77,109,.6);
+}
+
+.final{
+  font-size:20px;
+  font-weight:800;
+}
+
+/* EYES */
+.eyes{
+  display:flex;
+  justify-content:center;
+  gap:16px;
+  margin:20px 0;
+}
+.eye{
+  width:42px;
+  height:42px;
+  background:white;
+  border-radius:50%;
+  position:relative;
+}
+.pupil{
+  width:14px;
+  height:14px;
+  background:black;
+  border-radius:50%;
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+}
+
+/* ZIPPER */
+.zipper{
+  width:6px;
+  height:180px;
+  background:linear-gradient(#bbb,#555);
+  margin:10px auto;
+  border-radius:3px;
+  position:relative;
+}
+.handle{
+  width:40px;
+  height:40px;
+  background:#ddd;
+  border-radius:50%;
+  position:absolute;
+  top:0;
+  left:50%;
+  transform:translateX(-50%);
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:#333;
+  font-weight:bold;
+}
+
+/* BUTTONS */
+button{
+  border:none;
+  padding:14px 24px;
+  border-radius:30px;
+  font-size:16px;
+  cursor:pointer;
+  margin-top:20px;
+}
+.next{background:linear-gradient(135deg,#ff4d6d,#ff758f);color:white;}
+.yes{background:#ff4d6d;color:white;}
+.no{background:#333;color:#aaa;position:absolute;}
+
+/* BUTTON AREA */
+.button-area{
+  position:relative;
+  height:70px;
+  margin-top:25px;
+}
+.button-row{
+  display:flex;
+  justify-content:center;
+  gap:16px;
+}
+
+/* HEARTS */
+.heart{
+  position:fixed;
+  top:-10px;
+  font-size:20px;
+  animation:fall linear forwards;
+}
+@keyframes fall{
+  to{transform:translateY(110vh) rotate(360deg);opacity:0;}
+}
+@keyframes fadeIn{
+  from{opacity:0;transform:scale(.85);}
+  to{opacity:1;transform:scale(1);}
+}
+</style>
+</head>
+
+<body>
+
+<div class="card" id="card">
+  <h2>Hi there my ASSY</h2>
+
+  <div class="eyes">
+    <div class="eye"><div class="pupil"></div></div>
+    <div class="eye"><div class="pupil"></div></div>
+  </div>
+
+  <div class="zipper">
+    <div class="handle" id="zip">⬇</div>
+  </div>
+</div>
+
+<script>
+/* 👀 Eyes follow */
+document.addEventListener("mousemove",eyesFollow);
+document.addEventListener("touchmove",eyesFollow);
+function eyesFollow(e){
+  document.querySelectorAll(".pupil").forEach(p=>{
+    const r=p.parentElement.getBoundingClientRect();
+    const x=(e.touches?e.touches[0].clientX:e.clientX)-r.left;
+    const y=(e.touches?e.touches[0].clientY:e.clientY)-r.top;
+    const dx=x-r.width/2,dy=y-r.height/2;
+    const a=Math.atan2(dy,dx),rad=8;
+    p.style.transform=`translate(${Math.cos(a)*rad}px,${Math.sin(a)*rad}px)`;
+  });
+}
+
+const card=document.getElementById("card");
+const zip=document.getElementById("zip");
+
+const steps=[
+  "Hi there my ASSY",
+  "With you, even silence feels warm.<br>And time feels kind.",
+  "If I had to choose again,<br>I’d still choose you — every time.",
+  "Pattu , Will you be my Valentine? 💘"
+];
+let step=0;
+
+/* Zipper click */
+zip.onclick=()=>{
+  popHearts(20);
+  showStep();
+};
+
+function showStep(){
+  card.innerHTML=`
+    <p class="confession" id="text">${steps[step]}</p>
+    <button class="next" onclick="next()">Next 💌</button>
+  `;
+}
+
+function next(){
+  step++;
+  if(step<steps.length-1){
+    document.getElementById("text").innerHTML=steps[step];
+  }else{
+    card.innerHTML=`
+      <p class="confession final">${steps[step]}</p>
+      <div class="button-area" id="area">
+        <div class="button-row">
+          <button class="yes" onclick="yes()">YES 😍</button>
+          <button class="no" id="noBtn">NO 🙈</button>
+        </div>
+      </div>
+    `;
+    initNo();
+  }
+}
+
+/* NO logic (REAL FIX) */
+function initNo(){
+  const no=document.getElementById("noBtn");
+  const area=document.getElementById("area");
+  setTimeout(()=>{
+    const b=no.getBoundingClientRect();
+    const a=area.getBoundingClientRect();
+    no.style.left=b.left-a.left+"px";
+    no.style.top=b.top-a.top+"px";
+  },30);
+
+  function move(){
+    no.style.left=Math.random()*(area.clientWidth-no.offsetWidth)+"px";
+    no.style.top=Math.random()*(area.clientHeight-no.offsetHeight)+"px";
+  }
+  ["mouseover","touchstart","click"].forEach(e=>no.addEventListener(e,move));
+}
+
+function yes(){
+  document.body.innerHTML=`
+    <div style="display:flex;align-items:center;justify-content:center;
+    height:100vh;background:radial-gradient(circle,#ff4d6d,#000);
+    color:white;text-align:center;">
+      <div>
+        <h1>YYAYYYYYYY , You chose us ❤️</h1>
+        <p class="confession">Forever sounds perfect with you.</p>
+      </div>
+    </div>
+  `;
+  setInterval(()=>popHearts(12),400);
+}
+
+/* HEART POPPERS */
+function popHearts(n){
+  for(let i=0;i<n;i++){
+    const h=document.createElement("div");
+    h.className="heart";
+    h.innerHTML="❤️";
+    h.style.left=Math.random()*100+"vw";
+    h.style.animationDuration=2+Math.random()*2+"s";
+    document.body.appendChild(h);
+    setTimeout(()=>h.remove(),4000);
+  }
+}
+</script>
+
+</body>
+</html>
